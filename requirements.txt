@@ -1,0 +1,40 @@
+# ==============================================================
+# 医疗咨询 AI — Python 依赖清单
+# 版本范围与当前 LangGraph 1.x / LangChain 1.x 主线对齐
+# ==============================================================
+
+# ---- Web 框架 ----
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+sse-starlette>=2.1,<4.0
+
+# ---- LangChain / LangGraph ----
+langchain-core>=1.0,<2.0
+langchain-text-splitters>=0.3,<1.0
+langchain-ollama>=0.3,<1.0
+langchain-chroma>=0.2,<1.0
+langgraph>=1.0,<2.0
+
+# ---- 向量数据库 ----
+chromadb>=1.5,<2.0
+
+# ---- 对话记忆 ----
+redis>=5.0,<8.0
+
+# ---- 混合检索 ----
+rank-bm25>=0.2.2,<1.0
+jieba>=0.42.1,<1.0
+
+# ---- Cross-Encoder 重排序（可选；会引入 torch，体积较大） ----
+# 不需要重排序时可删除本行并设置 USE_RERANKING=false
+sentence-transformers>=3.0,<6.0
+
+# ---- HTTP / 重试 ----
+requests>=2.31,<3.0
+httpx>=0.27,<1.0
+tenacity>=8.2,<10.0
+
+# ---- 配置与校验 ----
+pydantic>=2.7,<3.0
+pydantic-settings>=2.3,<3.0
+python-dotenv>=1.0,<2.0

@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>医疗咨询 AI</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f0f2f5;height:100vh;overflow:hidden}
+.app{display:flex;width:100%;max-width:1180px;height:100vh;max-height:860px;margin:0 auto;background:#fff}
+@media(min-width:768px){.app{margin-top:4vh;height:92vh;border-radius:12px;box-shadow:0 2px 16px rgba(0,0,0,.12);overflow:hidden}}
+
+/* ---------- 侧栏 ---------- */
+.sidebar{width:260px;flex-shrink:0;border-right:1px solid #e8eaed;display:flex;flex-direction:column;background:#f8f9fa;transition:transform .2s}
+.sidebar-head{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 10px}
+.sidebar-head span{font-size:13px;color:#5f6368;font-weight:600;letter-spacing:.5px}
+.sidebar-head button{border:none;background:#1a73e8;color:#fff;width:28px;height:28px;border-radius:8px;font-size:18px;line-height:1;cursor:pointer}
+.sidebar-head button:hover{background:#1557b0}
+.conv-list{flex:1;overflow-y:auto;padding:4px 8px 8px}
+.conv-empty{color:#9aa0a6;font-size:12px;text-align:center;padding:24px 8px}
+.conv-item{position:relative;padding:9px 10px;border-radius:8px;cursor:pointer;margin-bottom:2px}
+.conv-item:hover,.conv-item.active{background:#e8f0fe}
+.conv-item .title{font-size:13px;color:#202124;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:38px}
+.conv-item .meta{font-size:11px;color:#9aa0a6;margin-top:2px}
+.conv-actions{position:absolute;right:6px;top:7px;display:none;gap:2px}
+.conv-item:hover .conv-actions{display:flex}
+.conv-actions button{border:none;background:transparent;color:#5f6368;cursor:pointer;font-size:12px;padding:2px 3px;border-radius:4px}
+.conv-actions button:hover{background:#dadce0}
+.sidebar-foot{border-top:1px solid #e8eaed;padding:10px 12px;display:flex;align-items:center;gap:6px;font-size:12px;color:#5f6368}
+.sidebar-foot .user{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar-foot button{border:1px solid #dadce0;background:#fff;border-radius:6px;padding:3px 7px;font-size:11px;color:#5f6368;cursor:pointer}
+.sidebar-foot button:hover{background:#f1f3f4}
+
+/* ---------- 主区域 ---------- */
+.chat-container{flex:1;display:flex;flex-direction:column;min-width:0;background:#fff}
+.header{padding:14px 20px;border-bottom:1px solid #e8eaed;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.header h1{font-size:17px;color:#1a73e8;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header .sub{font-size:12px;color:#9aa0a6;white-space:nowrap}
+.header .spacer{flex:1}
+.icon-btn{border:1px solid #dadce0;background:none;border-radius:6px;padding:4px 9px;font-size:12px;color:#5f6368;cursor:pointer}
+.icon-btn:hover{background:#f1f3f4}
+#menuBtn{display:none}
+.messages{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.message{max-width:85%;padding:10px 14px;border-radius:12px;line-height:1.65;font-size:14px;word-wrap:break-word}
+.message.user{align-self:flex-end;background:#1a73e8;color:#fff;border-bottom-right-radius:4px;white-space:pre-wrap}
+.message.ai{align-self:flex-start;background:#f1f3f4;color:#202124;border-bottom-left-radius:4px;white-space:normal}
+.message.system{align-self:center;background:transparent;color:#5f6368;font-size:13px;text-align:center}
+.message.ai .intent-tag{display:inline-block;font-size:11px;color:#5f6368;background:#e8eaed;padding:1px 8px;border-radius:4px;margin-bottom:6px}
+.bubble-content p{margin:4px 0}
+.bubble-content h3,.bubble-content h4,.bubble-content h5{margin:8px 0 4px;font-size:15px}
+.bubble-content ul,.bubble-content ol{margin:4px 0 4px 20px}
+.bubble-content li{margin:2px 0}
+.bubble-content hr{border:none;border-top:1px solid #dadce0;margin:8px 0}
+.bubble-content code{background:#e8eaed;padding:1px 4px;border-radius:3px;font-size:12px}
+.bubble-content .cite{color:#1a73e8;font-size:12px;font-weight:600}
+.sources{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sources-label{font-size:11px;color:#5f6368}
+.source-chip{font-size:11px;color:#174ea6;background:#e8f0fe;border-radius:10px;padding:2px 8px}
+.feedback{display:flex;gap:10px;margin-top:8px}
+.feedback button{background:none;border:none;color:#5f6368;font-size:12px;cursor:pointer;padding:2px 4px;border-radius:4px}
+.feedback button:hover{background:#e8eaed}
+.feedback button.active{color:#1a73e8;font-weight:600}
+.typing-dots{display:flex;gap:5px;padding:4px 0}
+.typing-dots span{width:7px;height:7px;background:#9aa0a6;border-radius:50%;animation:bounce 1.4s infinite ease-in-out}
+.typing-dots span:nth-child(2){animation-delay:.2s}
+.typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+.stream-cursor .bubble-content::after{content:"▌";animation:blink .8s step-end infinite;color:#1a73e8}
+@keyframes blink{50%{opacity:0}}
+.input-area{display:flex;gap:8px;padding:12px 20px 16px;border-top:1px solid #e8eaed;flex-shrink:0}
+.input-area input{flex:1;padding:10px 14px;border:1px solid #dadce0;border-radius:24px;font-size:14px;outline:none;transition:border-color .2s}
+.input-area input:focus{border-color:#1a73e8}
+.input-area button{padding:10px 20px;background:#1a73e8;color:#fff;border:none;border-radius:24px;font-size:14px;cursor:pointer;transition:background .2s;white-space:nowrap}
+.input-area button:hover{background:#1557b0}
+.input-area button:disabled{background:#9aa0a6;cursor:not-allowed}
+#stopBtn{background:#5f6368;display:none}
+#stopBtn:hover{background:#3c4043}
+
+/* ---------- 登录 ---------- */
+.auth-overlay{position:fixed;inset:0;background:rgba(32,33,36,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.auth-card{width:100%;max-width:380px;background:#fff;border-radius:14px;padding:26px 24px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.auth-card h2{font-size:20px;color:#1a73e8;margin-bottom:4px}
+.auth-card p{font-size:13px;color:#5f6368;margin-bottom:16px}
+.auth-tabs{display:flex;gap:8px;margin-bottom:14px}
+.auth-tabs button{flex:1;padding:8px;border-radius:8px;border:1px solid #dadce0;background:#fff;color:#5f6368;font-size:13px;cursor:pointer}
+.auth-tabs button.active{background:#e8f0fe;border-color:#1a73e8;color:#1a73e8;font-weight:600}
+.auth-form label{display:block;font-size:12px;color:#5f6368;margin:8px 0 4px}
+.auth-form input{width:100%;padding:10px 12px;border:1px solid #dadce0;border-radius:8px;font-size:14px;outline:none}
+.auth-form input:focus{border-color:#1a73e8}
+.auth-submit{width:100%;margin-top:16px;padding:10px;border:none;border-radius:8px;background:#1a73e8;color:#fff;font-size:14px;cursor:pointer}
+.auth-submit:disabled{background:#9aa0a6;cursor:not-allowed}
+.auth-error{color:#d93025;font-size:12px;min-height:18px;margin-top:8px}
+.hidden{display:none!important}
+
+@media(max-width:767px){
+  .app{max-width:100%;height:100vh}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:50;transform:translateX(-100%);box-shadow:2px 0 12px rgba(0,0,0,.15)}
+  .sidebar.open{transform:translateX(0)}
+  #menuBtn{display:inline-block}
+  .message{max-width:92%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <span>对话</span>
+      <button id="newChatBtn" title="新建对话" onclick="newConversation()">＋</button>
+    </div>
+    <div class="conv-list" id="convList"></div>
+    <div class="sidebar-foot">
+      <span class="user" id="userName">未登录</span>
+      <button id="keyBtn" onclick="configureApiKey()" title="设置 API Key（服务模式）">🔑</button>
+      <button id="logoutBtn" onclick="logout()">退出</button>
+    </div>
+  </aside>
+
+  <main class="chat-container">
+    <div class="header">
+      <button class="icon-btn" id="menuBtn" onclick="toggleSidebar()">☰</button>
+      <h1 id="chatTitle">医疗咨询 AI</h1>
+      <span class="sub">回答仅供参考</span>
+      <span class="spacer"></span>
+    </div>
+    <div class="messages" id="messages"></div>
+    <div class="input-area">
+      <input type="text" id="input" placeholder="请输入您的问题..." autofocus>
+      <button id="stopBtn" onclick="stopGeneration()">停止</button>
+      <button id="sendBtn" onclick="sendMessage()">发送</button>
+    </div>
+  </main>
+</div>
+
+<div class="auth-overlay hidden" id="authOverlay">
+  <div class="auth-card">
+    <h2>🏥 医疗咨询 AI</h2>
+    <p>登录后即可保存并管理多轮对话</p>
+    <div class="auth-tabs">
+      <button id="tabLogin" class="active" onclick="switchAuthTab('login')">登录</button>
+      <button id="tabRegister" onclick="switchAuthTab('register')">注册</button>
+    </div>
+    <form class="auth-form" id="authForm" onsubmit="submitAuth(event)">
+      <label for="authUser">用户名</label>
+      <input id="authUser" autocomplete="username" maxlength="32" required>
+      <label for="authPass">密码</label>
+      <input id="authPass" type="password" autocomplete="current-password" maxlength="128" required>
+      <button class="auth-submit" id="authSubmit" type="submit">登录</button>
+      <div class="auth-error" id="authError"></div>
+    </form>
+  </div>
+</div>
+
+<script>
+const API_KEY_STORAGE = 'medical_chat_api_key';
+let authMode = 'login';
+let currentUser = null;
+let conversations = [];
+let currentConversationId = null;
+let currentTitle = '';
+let abortController = null;
+let lastQuery = '';
+let lastAnswer = '';
+
+const messagesEl = document.getElementById('messages');
+const inputEl = document.getElementById('input');
+const sendBtn = document.getElementById('sendBtn');
+const stopBtn = document.getElementById('stopBtn');
+const convListEl = document.getElementById('convList');
+const chatTitleEl = document.getElementById('chatTitle');
+const userNameEl = document.getElementById('userName');
+const authOverlay = document.getElementById('authOverlay');
+const authErrorEl = document.getElementById('authError');
+const sidebarEl = document.getElementById('sidebar');
+
+inputEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+
+function scrollToBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; }
+function toggleSidebar() { sidebarEl.classList.toggle('open'); }
+
+/* ---------------- HTTP / 认证 ---------------- */
+function apiHeaders(extra) {
+  const headers = { 'Content-Type': 'application/json' };
+  const key = localStorage.getItem(API_KEY_STORAGE);
+  if (key) headers['X-API-Key'] = key;
+  return Object.assign(headers, extra || {});
+}
+
+async function api(path, options = {}) {
+  const res = await fetch(path, {
+    credentials: 'same-origin',
+    ...options,
+    headers: apiHeaders(options.headers)
+  });
+  if (res.status === 401) {
+    showAuth();
+    throw new Error('请先登录');
+  }
+  if (!res.ok) {
+    let detail = `HTTP ${res.status}`;
+    try { const data = await res.json(); detail = data.detail || detail; } catch {}
+    throw new Error(detail);
+  }
+  if (res.status === 204) return null;
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+function showAuth() {
+  authOverlay.classList.remove('hidden');
+  document.getElementById('authUser').focus();
+}
+function hideAuth() { authOverlay.classList.add('hidden'); }
+
+function switchAuthTab(mode) {
+  authMode = mode;
+  document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+  document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+  document.getElementById('authSubmit').textContent = mode === 'login' ? '登录' : '注册';
+  document.getElementById('authPass').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+  authErrorEl.textContent = mode === 'register' ? '用户名 3–32 位，密码至少 8 位' : '';
+}
+
+async function submitAuth(event) {
+  event.preventDefault();
+  const username = document.getElementById('authUser').value.trim();
+  const password = document.getElementById('authPass').value;
+  const btn = document.getElementById('authSubmit');
+  authErrorEl.textContent = '';
+  btn.disabled = true;
+  try {
+    const user = await api('/api/auth/' + authMode, {
+      method: 'POST',
+      body: JSON.stringify({ username, password })
+    });
+    currentUser = user;
+    hideAuth();
+    await boot();
+  } catch (err) {
+    authErrorEl.textContent = err.message === '请先登录' ? '用户名或密码错误' : err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function logout() {
+  try { await api('/api/auth/logout', { method: 'POST' }); } catch {}
+  currentUser = null;
+  conversations = [];
+  currentConversationId = null;
+  currentTitle = '';
+  messagesEl.innerHTML = '';
+  convListEl.innerHTML = '';
+  userNameEl.textContent = '未登录';
+  showAuth();
+}
+
+function configureApiKey() {
+  const current = localStorage.getItem(API_KEY_STORAGE) || '';
+  const next = prompt('设置 API Key（服务模式，留空则不携带）', current);
+  if (next === null) return;
+  if (next.trim()) localStorage.setItem(API_KEY_STORAGE, next.trim());
+  else localStorage.removeItem(API_KEY_STORAGE);
+  addMessage(next.trim() ? 'API Key 已保存' : '已清除 API Key', 'system');
+}
+
+/* ---------------- 会话侧栏 ---------------- */
+function formatTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  return sameDay
+    ? `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+    : `${d.getMonth() + 1}/${d.getDate()}`;
+}
+
+function renderConversations() {
+  convListEl.innerHTML = '';
+  if (!conversations.length) {
+    const empty = document.createElement('div');
+    empty.className = 'conv-empty';
+    empty.textContent = '暂无对话，发送第一条消息即可创建';
+    convListEl.appendChild(empty);
+    return;
+  }
+  for (const conv of conversations) {
+    const item = document.createElement('div');
+    item.className = 'conv-item' + (conv.id === currentConversationId ? ' active' : '');
+    item.dataset.id = conv.id;
+
+    const title = document.createElement('div');
+    title.className = 'title';
+    title.textContent = conv.title;
+
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.textContent = `${conv.message_count || 0} 条 · ${formatTime(conv.updated_at)}`;
+
+    const actions = document.createElement('div');
+    actions.className = 'conv-actions';
+    const renameBtn = document.createElement('button');
+    renameBtn.textContent = '✎';
+    renameBtn.title = '重命名';
+    renameBtn.onclick = e => { e.stopPropagation(); renameConversation(conv.id, conv.title); };
+    const delBtn = document.createElement('button');
+    delBtn.textContent = '🗑';
+    delBtn.title = '删除';
+    delBtn.onclick = e => { e.stopPropagation(); deleteConversation(conv.id); };
+    actions.append(renameBtn, delBtn);
+
+    item.append(title, meta, actions);
+    item.onclick = () => selectConversation(conv.id);
+    convListEl.appendChild(item);
+  }
+}
+
+async function loadConversations() {
+  try {
+    conversations = await api('/api/chat/conversations');
+    renderConversations();
+  } catch (err) {
+    console.warn(err);
+  }
+}
+
+function updateTitle(title) {
+  currentTitle = title || '';
+  chatTitleEl.textContent = title || '医疗咨询 AI';
+}
+
+function newConversation() {
+  if (abortController) abortController.abort();
+  currentConversationId = null;
+  updateTitle('');
+  messagesEl.innerHTML = '';
+  renderConversations();
+  addMessage('开始新的对话。请描述您的症状或健康问题。', 'ai');
+  inputEl.focus();
+  sidebarEl.classList.remove('open');
+}
+
+async function selectConversation(id) {
+  if (abortController) abortController.abort();
+  try {
+    const messages = await api(`/api/chat/conversations/${id}/messages?limit=100`);
+    currentConversationId = id;
+    const conv = conversations.find(c => c.id === id);
+    updateTitle(conv ? conv.title : '');
+    messagesEl.innerHTML = '';
+    for (const msg of messages) {
+      if (msg.role === 'user') {
+        addMessage(msg.content, 'user');
+      } else {
+        const bubble = document.createElement('div');
+        bubble.className = 'message ai';
+        const content = document.createElement('div');
+        content.className = 'bubble-content';
+        content.innerHTML = renderMarkdown(msg.content);
+        bubble.appendChild(content);
+        messagesEl.appendChild(bubble);
+      }
+    }
+    renderConversations();
+    scrollToBottom();
+    sidebarEl.classList.remove('open');
+  } catch (err) {
+    addMessage('加载会话失败: ' + err.message, 'system');
+  }
+}
+
+async function renameConversation(id, oldTitle) {
+  const next = prompt('重命名会话', oldTitle);
+  if (next === null || !next.trim()) return;
+  try {
+    await api(`/api/chat/conversations/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ title: next.trim() })
+    });
+    await loadConversations();
+    if (id === currentConversationId) updateTitle(next.trim());
+  } catch (err) {
+    addMessage('重命名失败: ' + err.message, 'system');
+  }
+}
+
+async function deleteConversation(id) {
+  if (!confirm('确定删除该会话及其全部消息？')) return;
+  try {
+    await api(`/api/chat/conversations/${id}`, { method: 'DELETE' });
+    if (id === currentConversationId) {
+      currentConversationId = null;
+      updateTitle('');
+      messagesEl.innerHTML = '';
+      addMessage('会话已删除。', 'system');
+    }
+    await loadConversations();
+  } catch (err) {
+    addMessage('删除失败: ' + err.message, 'system');
+  }
+}
+
+/* ---------------- 安全 markdown ---------------- */
+function escapeHtml(text) {
+  return text.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+function renderInline(text) {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\[(\d+)\]/g, '<span class="cite">[$1]</span>');
+}
+function renderMarkdown(markdown) {
+  const lines = escapeHtml(markdown).split('\n');
+  const out = [];
+  let listType = null;
+  const closeList = () => { if (listType) { out.push(`</${listType}>`); listType = null; } };
+  for (const raw of lines) {
+    const line = raw.replace(/\s+$/, '');
+    const trimmed = line.trim();
+    if (!trimmed) { closeList(); continue; }
+    if (/^-{3,}$/.test(trimmed)) { closeList(); out.push('<hr>'); continue; }
+    let m = line.match(/^(#{1,4})\s+(.*)$/);
+    if (m) { closeList(); const level = Math.min(m[1].length + 2, 6); out.push(`<h${level}>${renderInline(m[2])}</h${level}>`); continue; }
+    m = line.match(/^\s*[-*]\s+(.*)$/);
+    if (m) { if (listType !== 'ul') { closeList(); out.push('<ul>'); listType = 'ul'; } out.push(`<li>${renderInline(m[1])}</li>`); continue; }
+    m = line.match(/^\s*(\d+)[.、]\s+(.*)$/);
+    if (m) { if (listType !== 'ol') { closeList(); out.push('<ol>'); listType = 'ol'; } out.push(`<li>${renderInline(m[2])}</li>`); continue; }
+    closeList();
+    out.push(`<p>${renderInline(line)}</p>`);
+  }
+  closeList();
+  return out.join('');
+}
+
+function attachIntentTag(bubble, intent) {
+  if (!intent || intent === 'unknown' || bubble.querySelector('.intent-tag')) return;
+  const tag = document.createElement('div');
+  tag.className = 'intent-tag';
+  tag.textContent = intent;
+  bubble.insertBefore(tag, bubble.firstChild);
+}
+
+function renderSources(bubble, sources) {
+  const box = bubble.querySelector('.sources');
+  if (!box) return;
+  box.innerHTML = '';
+  if (!Array.isArray(sources) || !sources.length) return;
+  const label = document.createElement('span');
+  label.className = 'sources-label';
+  label.textContent = '参考来源';
+  box.appendChild(label);
+  sources.forEach((source, idx) => {
+    const chip = document.createElement('span');
+    chip.className = 'source-chip';
+    chip.textContent = `[${idx + 1}] ${source}`;
+    box.appendChild(chip);
+  });
+}
+
+async function sendFeedback(bubble, rating, conversationId) {
+  const box = bubble.querySelector('.feedback');
+  if (!box || box.dataset.sent) return;
+  box.dataset.sent = '1';
+  box.querySelectorAll('button').forEach(btn => btn.classList.remove('active'));
+  const btn = box.querySelector(rating > 0 ? '.up' : '.down');
+  if (btn) btn.classList.add('active');
+  try {
+    await api('/api/chat/feedback', {
+      method: 'POST',
+      body: JSON.stringify({ conversation_id: conversationId, rating, query: lastQuery, answer: lastAnswer })
+    });
+  } catch { /* 反馈失败不影响对话 */ }
+}
+
+function addFeedback(bubble, conversationId) {
+  const box = document.createElement('div');
+  box.className = 'feedback';
+  const up = document.createElement('button');
+  up.className = 'up';
+  up.textContent = '👍 有用';
+  up.onclick = () => sendFeedback(bubble, 1, conversationId);
+  const down = document.createElement('button');
+  down.className = 'down';
+  down.textContent = '👎 不准确';
+  down.onclick = () => sendFeedback(bubble, -1, conversationId);
+  box.append(up, down);
+  bubble.appendChild(box);
+}
+
+/* ---------------- 气泡 / 输入 ---------------- */
+function addMessage(text, role) {
+  const div = document.createElement('div');
+  div.className = 'message ' + role;
+  div.textContent = text;
+  messagesEl.appendChild(div);
+  scrollToBottom();
+  return div;
+}
+
+function showTyping() {
+  const div = document.createElement('div');
+  div.className = 'message ai';
+  div.id = 'typing-indicator';
+  const dots = document.createElement('div');
+  dots.className = 'typing-dots';
+  for (let i = 0; i < 3; i++) dots.appendChild(document.createElement('span'));
+  div.appendChild(dots);
+  messagesEl.appendChild(div);
+  scrollToBottom();
+}
+
+function removeTyping() {
+  const el = document.getElementById('typing-indicator');
+  if (el) el.remove();
+}
+
+function setLoading(loading) {
+  inputEl.disabled = loading;
+  sendBtn.disabled = loading;
+  sendBtn.style.display = loading ? 'none' : 'inline-block';
+  stopBtn.style.display = loading ? 'inline-block' : 'none';
+  inputEl.placeholder = loading ? '等待回复中...' : '请输入您的问题...';
+  if (!loading) inputEl.focus();
+}
+
+function stopGeneration() { if (abortController) abortController.abort(); }
+
+/* ---------------- 流式发送 ---------------- */
+async function sendMessage() {
+  const text = inputEl.value.trim();
+  if (!text || !currentUser) return;
+
+  inputEl.value = '';
+  addMessage(text, 'user');
+  setLoading(true);
+  showTyping();
+
+  lastQuery = text;
+  lastAnswer = '';
+  abortController = new AbortController();
+
+  let bubble = null;
+  let contentEl = null;
+  let answerText = '';
+  let conversationId = currentConversationId;
+
+  try {
+    const res = await fetch('/api/chat/stream', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: apiHeaders(),
+      body: JSON.stringify({ query: text, conversation_id: conversationId }),
+      signal: abortController.signal
+    });
+
+    if (res.status === 401) { showAuth(); throw new Error('请先登录'); }
+    if (!res.ok) {
+      let detail = `HTTP ${res.status}`;
+      try { const data = await res.json(); detail = data.detail || detail; } catch {}
+      throw new Error(detail);
+    }
+    if (!res.body) throw new Error('浏览器不支持 ReadableStream');
+
+    removeTyping();
+
+    bubble = document.createElement('div');
+    bubble.className = 'message ai stream-cursor';
+    contentEl = document.createElement('div');
+    contentEl.className = 'bubble-content';
+    bubble.appendChild(contentEl);
+    bubble.appendChild(document.createElement('div')).className = 'sources';
+    messagesEl.appendChild(bubble);
+    scrollToBottom();
+
+    let buffer = '';
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const parts = buffer.split('\n\n');
+      buffer = parts.pop() || '';
+
+      for (const part of parts) {
+        for (const line of part.split('\n')) {
+          if (!line.startsWith('data: ')) continue;
+          const payload = line.slice(6);
+          if (payload === '[DONE]') continue;
+          try {
+            const data = JSON.parse(payload);
+
+            if (data.conversation_id) {
+              conversationId = data.conversation_id;
+              currentConversationId = data.conversation_id;
+              updateTitle(data.title || '');
+              await loadConversations();
+              continue;
+            }
+            if (data.intent) { attachIntentTag(bubble, data.intent); continue; }
+            if (data.sources) { renderSources(bubble, data.sources); continue; }
+            if (data.error) {
+              bubble.classList.remove('stream-cursor');
+              contentEl.textContent = '抱歉，请求出错: ' + data.error;
+              continue;
+            }
+            if (typeof data === 'string') {
+              answerText += data;
+              lastAnswer = answerText;
+              contentEl.innerHTML = renderMarkdown(answerText);
+              scrollToBottom();
+            }
+          } catch { /* 忽略非 JSON 行 */ }
+        }
+      }
+    }
+
+    bubble.classList.remove('stream-cursor');
+    if (answerText) addFeedback(bubble, conversationId);
+    await loadConversations();
+    if (!currentTitle) updateTitle(conversations.find(c => c.id === conversationId)?.title || '');
+
+  } catch (err) {
+    if (bubble) bubble.classList.remove('stream-cursor');
+    if (err.name === 'AbortError') {
+      if (bubble && !answerText) { contentEl.textContent = '已停止生成'; addMessage('已停止生成', 'system'); }
+      else if (answerText) addMessage('已停止生成（当前内容未完成，仅供参考）', 'system');
+      return;
+    }
+    removeTyping();
+    addMessage('抱歉，请求出错: ' + err.message, 'system');
+  } finally {
+    setLoading(false);
+    abortController = null;
+  }
+}
+
+/* ---------------- 启动 ---------------- */
+async function boot() {
+  userNameEl.textContent = currentUser ? currentUser.username : '';
+  await loadConversations();
+  if (!messagesEl.children.length) {
+    addMessage('您好！我是医疗咨询 AI 助手。请描述您的症状或健康问题，我将为您提供参考信息。', 'ai');
+  }
+}
+
+(async function init() {
+  try {
+    const me = await api('/api/auth/me');
+    if (!me.authenticated) {
+      // AUTH_REQUIRED=false 的匿名开发模式
+      currentUser = { username: '匿名用户' };
+      userNameEl.textContent = currentUser.username;
+      await boot();
+      return;
+    }
+    currentUser = me;
+    hideAuth();
+    await boot();
+  } catch {
+    showAuth();
+  }
+})();
+</script>
+</body>
+</html>

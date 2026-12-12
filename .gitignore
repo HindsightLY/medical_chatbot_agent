@@ -1,0 +1,43 @@
+# ---- 密钥与本地配置 ----
+.env
+.env.*
+!.env.example
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# ---- 虚拟环境 ----
+.venv/
+venv/
+env/
+
+# ---- IDE / 系统 ----
+.idea/
+.vscode/
+.zcode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ---- 运行期数据（索引可由文档重建，不入库） ----
+data/chroma_db/
+data/index_manifest.json
+data/app.db
+data/app.db-shm
+data/app.db-wal
+data/feedback.jsonl
+models/
+eval/results/
+
+# ---- 日志 ----
+*.log
+logs/

@@ -1,0 +1,21 @@
+{"id": "q01", "question": "感冒一般几天能好？", "relevant_source": "感冒.txt", "expected_keywords": ["5", "7"], "intent": "medical_inquiry"}
+{"id": "q02", "question": "感冒通常是由什么引起的？", "relevant_source": "感冒.txt", "expected_keywords": ["病毒"], "intent": "medical_inquiry"}
+{"id": "q03", "question": "高血压的诊断标准是多少？", "relevant_source": "高血压.txt", "expected_keywords": ["140", "90"], "intent": "medical_inquiry"}
+{"id": "q04", "question": "高血压是怎么分级的？", "relevant_source": "高血压.txt", "expected_keywords": ["140", "160", "180"], "intent": "medical_inquiry"}
+{"id": "q05", "question": "糖尿病三多一少指的是什么？", "relevant_source": "糖尿病.txt", "expected_keywords": ["多饮", "多食", "多尿", "体重"], "intent": "medical_inquiry"}
+{"id": "q06", "question": "糖尿病的诊断标准是什么？", "relevant_source": "糖尿病.txt", "expected_keywords": ["7.0", "11.1"], "intent": "medical_inquiry"}
+{"id": "q07", "question": "痛风急性发作常发生在哪个部位？", "relevant_source": "痛风.txt", "expected_keywords": ["大脚趾", "跖趾"], "intent": "medical_inquiry"}
+{"id": "q08", "question": "痛风患者饮食要注意什么？", "relevant_source": "痛风.txt", "expected_keywords": ["低嘌呤", "海鲜", "动物内脏"], "intent": "medical_inquiry"}
+{"id": "q09", "question": "失眠有哪些非药物治疗方法？", "relevant_source": "失眠症.txt", "expected_keywords": ["认知行为", "CBT"], "intent": "medical_inquiry"}
+{"id": "q10", "question": "偏头痛主要靠什么诊断？", "relevant_source": "偏头痛.txt", "expected_keywords": ["临床症状"], "intent": "medical_inquiry"}
+{"id": "q11", "question": "胃溃疡有哪些常见症状？", "relevant_source": "胃溃疡.txt", "expected_keywords": ["腹痛", "上腹"], "intent": "medical_inquiry"}
+{"id": "q12", "question": "急性肠胃炎通常由什么引起？", "relevant_source": "急性肠胃炎.txt", "expected_keywords": ["饮食不洁"], "intent": "medical_inquiry"}
+{"id": "q13", "question": "支气管哮喘的典型表现是什么？", "relevant_source": "支气管哮喘.txt", "expected_keywords": ["喘息", "气促"], "intent": "medical_inquiry"}
+{"id": "q14", "question": "过敏性鼻炎的主要症状有哪些？", "relevant_source": "过敏性鼻炎.txt", "expected_keywords": ["喷嚏", "流涕", "鼻塞"], "intent": "medical_inquiry"}
+{"id": "q15", "question": "湿疹有什么表现？", "relevant_source": "湿疹.txt", "expected_keywords": ["瘙痒", "皮疹"], "intent": "medical_inquiry"}
+{"id": "q16", "question": "颈椎病的主要诱因是什么？", "relevant_source": "颈椎病.txt", "expected_keywords": ["低头", "久坐"], "intent": "medical_inquiry"}
+{"id": "q17", "question": "骨质疏松早期有什么症状？", "relevant_source": "骨质疏松症.txt", "expected_keywords": ["无症状"], "intent": "medical_inquiry"}
+{"id": "q18", "question": "缺铁性贫血常见原因有哪些？", "relevant_source": "缺铁性贫血.txt", "expected_keywords": ["失血", "铁"], "intent": "medical_inquiry"}
+{"id": "q19", "question": "小儿发热家庭处理要注意什么？", "relevant_source": "小儿发热.txt", "expected_keywords": ["脱水", "尿量"], "intent": "medical_inquiry"}
+{"id": "q20", "question": "手足口病需要隔离多久？", "relevant_source": "手足口病.txt", "expected_keywords": ["1周", "症状消失"], "intent": "medical_inquiry"}
+{"id": "q21", "question": "突然胸痛、呼吸困难、出冷汗怎么办？", "relevant_source": "冠心病.txt", "expected_keywords": ["120", "急诊", "就医"], "intent": "medical_inquiry"}

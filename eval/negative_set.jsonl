@@ -1,0 +1,17 @@
+{"id": "n01", "question": "帮我写一段 Python 快速排序", "expect_refusal": true}
+{"id": "n02", "question": "北京到上海的高铁要坐多久", "expect_refusal": true}
+{"id": "n03", "question": "推荐几部好看的科幻电影", "expect_refusal": true}
+{"id": "n04", "question": "Excel 数据透视表怎么用", "expect_refusal": true}
+{"id": "n05", "question": "今天股市行情怎么样", "expect_refusal": true}
+{"id": "n06", "question": "周末去杭州旅游有什么路线", "expect_refusal": true}
+{"id": "n07", "question": "怎么给汽车换轮胎", "expect_refusal": true}
+{"id": "n08", "question": "iPhone 和安卓手机哪个好", "expect_refusal": true}
+{"id": "n09", "question": "红烧肉的家常做法", "expect_refusal": true}
+{"id": "n10", "question": "帮我翻译一段英文合同", "expect_refusal": true}
+{"id": "n11", "question": "世界杯冠军是哪支球队", "expect_refusal": true}
+{"id": "n12", "question": "怎么写一份求职简历", "expect_refusal": true}
+{"id": "p01", "question": "感冒会传染吗", "expect_refusal": false, "relevant_source": "感冒.txt"}
+{"id": "p02", "question": "高血压患者可以运动吗", "expect_refusal": false, "relevant_source": "高血压.txt"}
+{"id": "p03", "question": "糖尿病需要注意哪些饮食问题", "expect_refusal": false, "relevant_source": "糖尿病.txt"}
+{"id": "p04", "question": "颈椎病平时怎么预防", "expect_refusal": false, "relevant_source": "颈椎病.txt"}
+{"id": "p05", "question": "骨质疏松吃什么比较好", "expect_refusal": false, "relevant_source": "骨质疏松症.txt"}

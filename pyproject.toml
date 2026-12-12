@@ -1,0 +1,18 @@
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"eval/*" = ["E402"]
+"tests/*" = ["E402"]
+"src/main.py" = ["E402"]   # 需先设置 HF 镜像环境变量，再导入业务模块
+"src/api/*" = ["B008"]     # FastAPI Depends 惯用写法
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
